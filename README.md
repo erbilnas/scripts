@@ -6,14 +6,14 @@ The site is static. Each script is a file on disk, and a build step turns the fi
 
 ## Add a script
 
-Create a folder under `scripts/` if you need a new group, then add two files with the same basename:
+Create a folder under `scripts/` if you need a new group, then add two files with the same basename. The source can be `.js`, `.py`, or `.sh`:
 
 ```
 scripts/<group>/<name>.js
 scripts/<group>/<name>.json
 ```
 
-`like-all.js` is served unchanged at `/scripts/<group>/<name>.js`. The JSON describes the page:
+The source is served unchanged at `/scripts/<group>/<name>.js` (or `.py` / `.sh`). The JSON describes the page:
 
 | Field | What it is |
 | --- | --- |
@@ -21,9 +21,11 @@ scripts/<group>/<name>.json
 | `headline` | One or two lines. The second line is set in italic |
 | `summary` | One sentence on the index |
 | `description` | The longer paragraph on the script page |
-| `kind` | Where it runs, such as `Console` |
+| `kind` | Where it runs, such as `Console`, `Userscript`, `CLI`, or `Shell` |
 | `surface` | The product it belongs to, such as `YouTube Music` |
-| `added` | `YYYY-MM-DD`. Newest first |
+| `shelf` | The index group, such as `YouTube Music` or `Games` |
+| `order` | Optional integer. Lower comes first inside the shelf |
+| `added` | `YYYY-MM-DD` |
 | `usageLead` | The heading above the steps |
 | `usage` | Steps, each with `lead` and `text` |
 | `caveatLead` | The heading above the caveats |
@@ -31,7 +33,7 @@ scripts/<group>/<name>.json
 
 An optional image at `src/og/<group>--<name>.jpg` (1200×630) is used for that page's social card. Without one, the page uses `src/og.jpg`.
 
-Then rebuild.
+Then rebuild. A file under `scripts/` without a sibling JSON fails the build. Tests live in `tests/` and are not published.
 
 ## Run locally
 
@@ -55,10 +57,20 @@ docker build -t scripts .
 docker run --rm -p 8080:80 scripts
 ```
 
-HTML is cached for 5 minutes, CSS and JavaScript for an hour, fonts and images for 7 days. Text responses are gzipped.
+HTML is cached for 5 minutes, CSS, JavaScript, Python, and shell for an hour, fonts and images for 7 days. Text responses are gzipped. `.py` and `.sh` are served as plain text.
 
 In Coolify, choose the Dockerfile build, set the port to 80, and point `scripts.erbilnas.com` at the container.
 
-## First script
+## Scripts
 
-[YouTube Music: like every song in a playlist](scripts/youtube-music/like-all.js). Open a playlist on music.youtube.com in a desktop browser, paste the script into the DevTools console, and leave the tab in front. Running it again is safe: songs that are already liked are skipped. It is unofficial and can break if YouTube changes the page.
+Nothing here is personal. Hosts, keys, and ids are read from the environment, a prompt, or a flag when you run the script. The placeholder host is `https://teslamate.example.com`.
+
+- [YouTube Music: like every song in a playlist](scripts/youtube-music/like-all.js). Paste it into the console on a playlist. Songs already liked are skipped.
+- [YouTube Music: export a playlist](scripts/youtube-music/export-playlist.js). Same page, read only. Downloads CSV and JSON.
+- [Steam and Epic price helper](scripts/games/store-helper.js). A Tampermonkey or Violentmonkey userscript. The IsThereAnyDeal key is optional and never stored in the file.
+- [HowLongToBeat backlog export](scripts/games/backlog.js). Paste it into the console on your games list.
+- [TeslaMate monthly summary](scripts/teslamate/monthly.py). `TESLAMATE_URL=https://teslamate.example.com python3 monthly.py --month 2026-11`. It only GETs drives and charges.
+- [X export](scripts/x/export-posts.js). Paste it into the console on bookmarks or a profile. It reads the posts the page has drawn.
+- [GitHub stale repositories](scripts/github/stale-repos.sh). `./stale-repos.sh octocat` lists them. `--archive` asks before each `gh repo archive`.
+
+`tests/teslamate_monthly_test.py` and `tests/stale_repos_test.sh` run the two command-line scripts against local stand-ins.

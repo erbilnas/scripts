@@ -1,0 +1,32 @@
+{
+  "title": "TeslaMate: monthly summary",
+  "headline": ["A month of driving"],
+  "summary": "Reads a self-hosted TeslaMateApi and prints distance, energy, charges, and cost for one month.",
+  "description": "A Python 3 script with no dependencies beyond the standard library. It GETs /api/v1/cars/{id}/drives and /api/v1/cars/{id}/charges on the TeslaMateApi in front of your TeslaMate (the community project by tobiasehlert, not TeslaMate's own web UI). Set TESLAMATE_URL to your API, for example https://teslamate.example.com. Optional Basic auth is TESLAMATE_USER and TESLAMATE_PASS. Optional bearer auth is TESLAMATE_TOKEN. The car id defaults to CAR_ID or 1. Pass --month YYYY-MM. The month is UTC, from the first instant through the start of the next month.",
+  "kind": "CLI",
+  "surface": "TeslaMate",
+  "shelf": "TeslaMate",
+  "order": 0,
+  "added": "2026-11-30",
+  "usageLead": "Point it at your API.",
+  "usage": [
+    {
+      "lead": "Export",
+      "text": "TESLAMATE_URL, for example https://teslamate.example.com. Add TESLAMATE_USER and TESLAMATE_PASS, or TESLAMATE_TOKEN, only if the API requires them."
+    },
+    {
+      "lead": "Run",
+      "text": "python3 monthly.py --month 2026-11. Add --car 2 when the car is not 1."
+    },
+    {
+      "lead": "Read",
+      "text": "distance, drive count, energy used, efficiency, charge sessions, kWh added, and cost when the API has a non-zero cost."
+    }
+  ],
+  "caveatLead": "Read only, and the month is UTC.",
+  "caveats": [
+    "It sends GET requests for drives and charges. It does not call the command or wake endpoints.",
+    "TeslaMateApi filters with start_date >= start and end_date <= end, so a drive that crosses the month boundary is left out. Boundaries are UTC, which can disagree with the timezone TeslaMate displays.",
+    "Car name, addresses, and coordinates are in the API response and are not printed. Cost prints as not set when every charge cost is zero. Pagination stops after 50 pages of 100 rows."
+  ]
+}

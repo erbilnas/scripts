@@ -5,6 +5,8 @@
   "description": "Paste this into the console on music.youtube.com. It scrolls a playlist until the songs are loaded, likes each one you have not already liked, and prints progress, speed, and an ETA. It is meant for long playlists, on the order of four thousand songs.",
   "kind": "Console",
   "surface": "YouTube Music",
+  "shelf": "YouTube Music",
+  "order": 0,
   "added": "2026-11-30",
   "usageLead": "Run it from the playlist page.",
   "usage": [

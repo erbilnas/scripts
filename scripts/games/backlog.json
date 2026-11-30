@@ -1,0 +1,36 @@
+{
+  "title": "HowLongToBeat: export a backlog",
+  "headline": ["Export a backlog"],
+  "summary": "Reads a HowLongToBeat games list and downloads CSV, JSON, and a total of the hours shown.",
+  "description": "Paste this into the console on your HowLongToBeat games page. It records each visible game: title, platform, status, and the main, extra, and completionist hours when those columns are on the page. It then downloads CSV and JSON and prints the total of the hour column it could sum. Hours that are not shown stay blank.",
+  "kind": "Console",
+  "surface": "HowLongToBeat",
+  "shelf": "Games",
+  "order": 1,
+  "added": "2026-11-30",
+  "usageLead": "Run it from your games list.",
+  "usage": [
+    {
+      "lead": "Open",
+      "text": "your games or backlog page on howlongtobeat.com, signed in if the list is private."
+    },
+    {
+      "lead": "Switch",
+      "text": "to the DevTools console, paste the script, and press Enter."
+    },
+    {
+      "lead": "Leave",
+      "text": "the tab in the foreground while it scrolls and, if the page has one, clicks Load more."
+    },
+    {
+      "lead": "Read",
+      "text": "the total in the console. The CSV and JSON download when the scroll finishes."
+    }
+  ],
+  "caveatLead": "Blank hours stay blank.",
+  "caveats": [
+    "Unofficial. It reads the table or the game links the page has rendered, and it breaks if HowLongToBeat changes that markup.",
+    "The total uses main story when that column is present, otherwise main + extra, otherwise completionist. The console says which one.",
+    "It does not change your lists. Load more is the only click, and only when that control is on the page. A paged list that never renders the rest of the games cannot be exported in full."
+  ]
+}

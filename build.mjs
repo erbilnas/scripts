@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, "dist");
 const origin = "https://scripts.erbilnas.com";
+const SHELVES = ["YouTube Music", "Games", "TeslaMate", "X", "GitHub"];
+const SOURCE_EXT = new Set([".js", ".py", ".sh"]);
 
 const fonts = [
   {
@@ -25,6 +27,18 @@ const KEYWORDS = new Set(
 
 const EXPR_KEYWORDS = new Set(
   "return throw case typeof new void delete await yield instanceof in of else do if while for catch switch".split(
+    " ",
+  ),
+);
+
+const PY_KEYWORDS = new Set(
+  "and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield".split(
+    " ",
+  ),
+);
+
+const SH_KEYWORDS = new Set(
+  "if then else elif fi for while do done case esac in function select until return exit local readonly declare typeset export unset shift source".split(
     " ",
   ),
 );
@@ -247,6 +261,129 @@ function renderCode(lines) {
     .join("");
 }
 
+function highlightPlain(src, keywords, kind) {
+  const lines = [[]];
+  const push = (type, text) => {
+    const line = lines[lines.length - 1];
+    const last = line[line.length - 1];
+    if (last && last.type === type) last.text += text;
+    else line.push({ type, text });
+  };
+
+  let i = 0;
+  let mode = "code";
+  let quote = "";
+  let triple = false;
+  let raw = false;
+
+  const boundary = (index) => index <= 0 || !/[A-Za-z0-9_]/.test(src[index - 1]);
+
+  while (i < src.length) {
+    const ch = src[i];
+    const next = src[i + 1];
+    const third = src[i + 2];
+
+    if (ch === "\n") {
+      if (mode === "comment") mode = "code";
+      lines.push([]);
+      i += 1;
+      continue;
+    }
+
+    if (mode === "comment") {
+      push("c", ch);
+      i += 1;
+      continue;
+    }
+
+    if (mode === "string") {
+      const canEscape = !raw && (kind === "py" || quote === '"');
+      if (canEscape && ch === "\\" && next !== undefined && next !== "\n") {
+        push("s", ch + next);
+        i += 2;
+        continue;
+      }
+      if (triple && ch === quote && next === quote && third === quote) {
+        push("s", quote + quote + quote);
+        i += 3;
+        mode = "code";
+        continue;
+      }
+      push("s", ch);
+      i += 1;
+      if (!triple && ch === quote) mode = "code";
+      continue;
+    }
+
+    const comment = ch === "#" && (kind === "py" || i === 0 || /[\s;&|(]/.test(src[i - 1]));
+    if (comment) {
+      mode = "comment";
+      push("c", ch);
+      i += 1;
+      continue;
+    }
+
+    if (kind === "py" && /[rRuUbBfF]/.test(ch) && boundary(i)) {
+      let j = i;
+      while (j < src.length && /[rRuUbBfF]/.test(src[j])) j += 1;
+      if (j > i && (src[j] === "'" || src[j] === '"')) {
+        raw = /r/i.test(src.slice(i, j));
+        push("s", src.slice(i, j));
+        i = j;
+        quote = src[i];
+        triple = src[i + 1] === quote && src[i + 2] === quote;
+        push("s", triple ? quote + quote + quote : quote);
+        i += triple ? 3 : 1;
+        mode = "string";
+        continue;
+      }
+    }
+
+    if (ch === "'" || ch === '"') {
+      raw = false;
+      quote = ch;
+      triple = next === ch && third === ch;
+      push("s", triple ? ch + next + third : ch);
+      i += triple ? 3 : 1;
+      mode = "string";
+      continue;
+    }
+
+    if (/[A-Za-z_]/.test(ch)) {
+      let j = i + 1;
+      while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j += 1;
+      const word = src.slice(i, j);
+      push(keywords.has(word) ? "k" : "p", word);
+      i = j;
+      continue;
+    }
+
+    if (/[0-9]/.test(ch)) {
+      let j = i + 1;
+      while (j < src.length && /[0-9_]/.test(src[j])) j += 1;
+      if (src[j] === "." && /[0-9]/.test(src[j + 1] || "")) {
+        j += 1;
+        while (j < src.length && /[0-9_]/.test(src[j])) j += 1;
+      }
+      push("n", src.slice(i, j));
+      i = j;
+      continue;
+    }
+
+    push("p", ch);
+    i += 1;
+  }
+
+  if (lines.length > 0 && lines[lines.length - 1].length === 0) lines.pop();
+  return lines;
+}
+
+function highlightSource(src, ext) {
+  if (ext === ".py") return highlightPlain(src, PY_KEYWORDS, "py");
+  if (ext === ".sh") return highlightPlain(src, SH_KEYWORDS, "sh");
+  return highlight(src);
+}
+
 function reconstruct(lines) {
   return lines.map((tokens) => tokens.map((token) => token.text).join("")).join("\n");
 }
@@ -262,6 +399,16 @@ function assertHighlight() {
   const has = (type, value) => flat.some((token) => token.type === type && token.text.includes(value));
   if (!has("k", "const") || !has("r", "foo") || !has("c", "hi") || !has("s", "x ") || !has("n", "1")) {
     throw new Error("highlighter missed a token class");
+  }
+  const py = highlightPlain('x = "a#b"\n', PY_KEYWORDS, "py");
+  if (reconstruct(py) !== 'x = "a#b"') throw new Error("python highlighter dropped characters");
+  if (!py.flat().some((token) => token.type === "s" && token.text.includes("#"))) {
+    throw new Error("python string swallowed a hash");
+  }
+  const sh = highlightPlain('echo "hi # still" # note\n', SH_KEYWORDS, "sh");
+  if (reconstruct(sh) !== 'echo "hi # still" # note') throw new Error("shell highlighter dropped characters");
+  if (!sh.flat().some((token) => token.type === "c" && token.text.includes("note"))) {
+    throw new Error("shell comment was not marked");
   }
 }
 
@@ -343,11 +490,18 @@ async function loadScripts() {
     const folder = path.join(groupDir, group.name);
     const files = await readdir(folder);
     for (const file of files) {
-      if (!file.endsWith(".js")) continue;
-      const base = file.slice(0, -3);
+      const ext = path.extname(file);
+      if (!SOURCE_EXT.has(ext)) continue;
+      const base = path.basename(file, ext);
       const metaPath = path.join(folder, `${base}.json`);
       const sourcePath = path.join(folder, file);
-      const meta = JSON.parse(await readFile(metaPath, "utf8"));
+      let metaRaw;
+      try {
+        metaRaw = await readFile(metaPath, "utf8");
+      } catch {
+        throw new Error(`${sourcePath} has no ${base}.json`);
+      }
+      const meta = JSON.parse(metaRaw);
       requireFields(meta, metaPath, [
         "title",
         "headline",
@@ -355,6 +509,7 @@ async function loadScripts() {
         "description",
         "kind",
         "surface",
+        "shelf",
         "added",
         "usageLead",
         "usage",
@@ -364,6 +519,12 @@ async function loadScripts() {
       if (!Array.isArray(meta.headline) || meta.headline.length < 1 || meta.headline.length > 2) {
         throw new Error(`${metaPath} headline must be one or two lines`);
       }
+      if (typeof meta.shelf !== "string" || meta.shelf.trim() === "") {
+        throw new Error(`${metaPath} shelf must be a name`);
+      }
+      if (meta.order !== undefined && !Number.isInteger(meta.order)) {
+        throw new Error(`${metaPath} order must be an integer`);
+      }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.added)) throw new Error(`${metaPath} added must be YYYY-MM-DD`);
       const source = await readFile(sourcePath);
       const slug = `${group.name}/${base}`;
@@ -371,13 +532,14 @@ async function loadScripts() {
         slug,
         group: group.name,
         base,
+        ext,
+        order: meta.order ?? 0,
         meta,
         source,
         text: source.toString("utf8"),
       });
     }
   }
-  scripts.sort((a, b) => (a.meta.added < b.meta.added ? 1 : a.meta.added > b.meta.added ? -1 : a.slug.localeCompare(b.slug)));
   return scripts;
 }
 
@@ -387,7 +549,7 @@ function entryHtml(script, index) {
   return `<a class="entry" href="/${script.slug}/">
 <span class="num">${number}</span>
 <span class="entry-body">
-<h2>${headline(script.meta.headline)}</h2>
+<h3>${headline(script.meta.headline)}</h3>
 <p class="lede">${esc(script.meta.summary)}</p>
 <p class="facts">${esc(script.meta.kind)} · ${esc(script.meta.surface)} · ${lines} lines</p>
 <span class="go">Read the script ${arrow()}</span>
@@ -395,8 +557,29 @@ function entryHtml(script, index) {
 </a>`;
 }
 
+function catalogHtml(scripts) {
+  const buckets = new Map(SHELVES.map((name) => [name, []]));
+  const extras = [];
+  for (const script of scripts) {
+    if (!buckets.has(script.meta.shelf) && !extras.includes(script.meta.shelf)) extras.push(script.meta.shelf);
+  }
+  for (const name of extras.sort()) buckets.set(name, []);
+  const ranked = [...scripts].sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+  for (const script of ranked) buckets.get(script.meta.shelf).push(script);
+  let index = 0;
+  const sections = [];
+  for (const [name, items] of buckets) {
+    if (items.length === 0) continue;
+    const entries = items.map((script) => entryHtml(script, index++)).join("\n");
+    sections.push(
+      `<section class="shelf"><h2 class="shelf-name">${esc(name)}</h2><div class="shelf-list">${entries}</div></section>`,
+    );
+  }
+  return `<div class="catalog">${sections.join("\n")}</div>`;
+}
+
 function scriptPage(script) {
-  const lines = highlight(script.text);
+  const lines = highlightSource(script.text, script.ext);
   const shown = reconstruct(lines);
   const expected = script.text.replace(/\n$/, "");
   if (shown !== expected) throw new Error(`highlighter changed ${script.slug}`);
@@ -410,6 +593,8 @@ function scriptPage(script) {
   const lineCount = expected.split("\n").length;
   const payload = JSON.stringify(script.text).replace(/</g, "\\u003c");
   const og = `/og/${script.slug.replaceAll("/", "--")}.jpg`;
+  const filename = `${script.base}${script.ext}`;
+  const rawHref = `/scripts/${script.slug}${script.ext}`;
   const main = `<p class="back"><a href="/">All scripts</a></p>
 <h1>${headline(script.meta.headline)}</h1>
 <p class="lede">${esc(script.meta.description)}</p>
@@ -420,8 +605,8 @@ function scriptPage(script) {
 <div class="caveats">${caveats}</div>
 <div class="listing" translate="no">
 <div class="listing-bar">
-<span class="file">${esc(script.base)}.js</span>
-<a href="/scripts/${script.slug}.js">Raw file</a>
+<span class="file">${esc(filename)}</span>
+<a href="${rawHref}">Raw file</a>
 <button type="button" class="copy" data-copy aria-live="polite">Copy</button>
 </div>
 <div class="listing-scroll">${renderCode(lines)}</div>
@@ -485,7 +670,7 @@ async function main() {
   const scripts = await loadScripts();
   if (scripts.length === 0) throw new Error("no scripts found");
 
-  const indexMain = `<div class="catalog">${scripts.map(entryHtml).join("\n")}</div>`;
+  const indexMain = catalogHtml(scripts);
   await writeFile(
     path.join(dist, "index.html"),
     shell({
@@ -505,7 +690,7 @@ async function main() {
     await writeFile(path.join(pageDir, "index.html"), scriptPage(script));
     const rawDir = path.join(dist, "scripts", script.group);
     await mkdir(rawDir, { recursive: true });
-    await writeFile(path.join(rawDir, `${script.base}.js`), script.source);
+    await writeFile(path.join(rawDir, `${script.base}${script.ext}`), script.source);
     const ogName = `${script.slug.replaceAll("/", "--")}.jpg`;
     const ogSrc = path.join(root, "src", "og", ogName);
     try {
@@ -538,15 +723,25 @@ async function main() {
       .join("\n")}\n</urlset>\n`,
   );
 
-  const raw = await readFile(path.join(dist, "scripts/youtube-music/like-all.js"));
-  const original = await readFile(path.join(root, "scripts/youtube-music/like-all.js"));
-  if (!raw.equals(original)) throw new Error("raw script bytes drifted");
-  const page = await readFile(path.join(dist, "youtube-music/like-all/index.html"), "utf8");
-  if (!page.includes("aria-pressed") || !page.includes("data-copy") || !page.includes("Raw file")) {
-    throw new Error("script page is missing the listing");
+  const indexHtml = await readFile(path.join(dist, "index.html"), "utf8");
+  const entryCount = indexHtml.match(/class="entry"/g)?.length ?? 0;
+  if (entryCount !== scripts.length) throw new Error(`index listed ${entryCount} of ${scripts.length} scripts`);
+  for (const name of SHELVES) {
+    if (!indexHtml.includes(`class="shelf-name">${name}<`)) throw new Error(`index missing shelf ${name}`);
   }
-  const parsed = JSON.parse(page.match(/<script type="application\/json" id="source">([\s\S]*?)<\/script>/)[1]);
-  if (parsed !== original.toString("utf8")) throw new Error("embedded copy source drifted");
+
+  for (const script of scripts) {
+    const filename = `${script.base}${script.ext}`;
+    const raw = await readFile(path.join(dist, "scripts", script.group, filename));
+    if (!raw.equals(script.source)) throw new Error(`raw bytes drifted for ${script.slug}`);
+    const page = await readFile(path.join(dist, script.slug, "index.html"), "utf8");
+    const rawHref = `/scripts/${script.slug}${script.ext}`;
+    if (!page.includes("data-copy") || !page.includes(`href="${rawHref}"`) || !page.includes(filename)) {
+      throw new Error(`script page is missing the listing for ${script.slug}`);
+    }
+    const parsed = JSON.parse(page.match(/<script type="application\/json" id="source">([\s\S]*?)<\/script>/)[1]);
+    if (parsed !== script.text) throw new Error(`embedded copy source drifted for ${script.slug}`);
+  }
 
   console.log(`built ${scripts.length} script${scripts.length === 1 ? "" : "s"} -> dist`);
 }

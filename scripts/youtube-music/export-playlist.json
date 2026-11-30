@@ -1,0 +1,40 @@
+{
+  "title": "YouTube Music: export a playlist",
+  "headline": ["Export a playlist", "before it disappears"],
+  "summary": "Scrolls a YouTube Music playlist and downloads every loaded song as CSV and JSON.",
+  "description": "Paste this into the console on a music.youtube.com playlist. It scrolls until the songs are loaded, records title, artists, album, duration, and the video URL, then downloads CSV and JSON. Use it to keep a copy before a playlist is deleted. It does not like, unlike, or edit anything.",
+  "kind": "Console",
+  "surface": "YouTube Music",
+  "shelf": "YouTube Music",
+  "order": 1,
+  "added": "2026-11-30",
+  "usageLead": "Run it from the playlist page.",
+  "usage": [
+    {
+      "lead": "Open",
+      "text": "the playlist on music.youtube.com in a desktop browser."
+    },
+    {
+      "lead": "Switch",
+      "text": "to the DevTools console."
+    },
+    {
+      "lead": "Paste",
+      "text": "the script and press Enter. Leave the tab in the foreground."
+    },
+    {
+      "lead": "Wait",
+      "text": "until it finishes. A long playlist, a few thousand songs, takes several minutes."
+    },
+    {
+      "lead": "Stop",
+      "text": "early, if you need to, by running window.__stopExport = true. It still downloads what it has."
+    }
+  ],
+  "caveatLead": "It only sees what the page draws.",
+  "caveats": [
+    "Unofficial. This is not a YouTube feature, and it breaks if YouTube changes the playlist markup.",
+    "The list virtualizes. The script records each song as it scrolls into view, so the tab has to stay in front and the scroll stays slow enough for the rows to render.",
+    "It does not click like, delete, or any other control. CSV and JSON are the only output."
+  ]
+}
