@@ -1,0 +1,36 @@
+{
+  "title": "Steam and Epic: price, historical low, and length",
+  "headline": ["Price, low, and length"],
+  "summary": "A userscript that shows the store price, an optional historical low, and a HowLongToBeat search.",
+  "description": "Install this in Tampermonkey or Violentmonkey. On a Steam app page or an Epic product page it adds a small panel: the price already shown for your region, the historical low from IsThereAnyDeal when you have saved your own API key, and a link to search HowLongToBeat. Without a key, the historical low is a search link. HowLongToBeat has no stable public API, so the length is a search link too.",
+  "kind": "Userscript",
+  "surface": "Steam and Epic",
+  "shelf": "Games",
+  "order": 0,
+  "added": "2026-11-30",
+  "usageLead": "Install it, then open a store page.",
+  "usage": [
+    {
+      "lead": "Create",
+      "text": "a new script in Tampermonkey or Violentmonkey and paste this file."
+    },
+    {
+      "lead": "Save",
+      "text": "it. The header already matches store.steampowered.com/app/* and store.epicgames.com/*."
+    },
+    {
+      "lead": "Open",
+      "text": "a game page. The panel uses the price printed on that page."
+    },
+    {
+      "lead": "Optional",
+      "text": "choose Save key and paste an IsThereAnyDeal key from your own account. A two-letter country overrides the store region."
+    }
+  ],
+  "caveatLead": "It degrades on purpose.",
+  "caveats": [
+    "No API key is included. The key, if you save one, stays in the userscript manager and is sent only to api.isthereanydeal.com as a Bearer token.",
+    "Without a key, or if the lookup fails, the panel links to an IsThereAnyDeal search instead of showing a low.",
+    "HowLongToBeat time is a search link. The store markup can change, and then the on-page price reads as not shown."
+  ]
+}

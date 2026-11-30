@@ -1,0 +1,36 @@
+{
+  "title": "X: export visible posts",
+  "headline": ["Export visible posts"],
+  "summary": "Scrolls an X bookmarks or profile page and downloads the posts the page has rendered.",
+  "description": "Paste this into the console on x.com bookmarks or a profile. It scrolls, and for each post already drawn on the page it keeps the text, author handle, date, URL, and the reply, repost, like, bookmark, and view counts when those counts are visible. CSV and JSON download at the end. It does not call the X API and it does not post, like, or bookmark.",
+  "kind": "Console",
+  "surface": "X",
+  "shelf": "X",
+  "order": 0,
+  "added": "2026-11-30",
+  "usageLead": "Run it on the timeline you can already see.",
+  "usage": [
+    {
+      "lead": "Open",
+      "text": "https://x.com/i/bookmarks or a profile, in a desktop browser, while you are signed in."
+    },
+    {
+      "lead": "Paste",
+      "text": "the script into the DevTools console and press Enter."
+    },
+    {
+      "lead": "Leave",
+      "text": "the tab in the foreground. The scroll waits between steps so the page can render."
+    },
+    {
+      "lead": "Stop",
+      "text": "with window.__stopExport = true if you have enough, or reload the tab if X tells you to slow down."
+    }
+  ],
+  "caveatLead": "Rendered posts only.",
+  "caveats": [
+    "Unofficial. It reads the DOM, not an API, and it misses anything the page has not drawn. Counts that are not on the screen stay blank.",
+    "Scrolling can run into X rate limits. The pause between scrolls is there on purpose. Reloading the tab stops the script.",
+    "It does not post, delete, like, or change bookmarks. The files stay in your downloads."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "title": "GitHub: stale repository audit",
+  "headline": ["Find stale repositories"],
+  "summary": "Lists one owner's repositories with gh and flags those with no push in the last 12 months.",
+  "description": "A bash script that uses the GitHub CLI already logged in on your machine. Pass an owner, such as octocat. It prints name, last push, archived, stars, open issues, open pull requests, and whether the repo has had no push for N months (12 by default). Archived repos are listed and not flagged. Nothing is archived unless you pass --archive, and even then each flagged repo asks for y before gh repo archive runs.",
+  "kind": "Shell",
+  "surface": "GitHub",
+  "shelf": "GitHub",
+  "order": 0,
+  "added": "2026-11-30",
+  "usageLead": "Dry-run first.",
+  "usage": [
+    {
+      "lead": "Install",
+      "text": "the GitHub CLI and run gh auth login with the account that can see the owner."
+    },
+    {
+      "lead": "List",
+      "text": "./stale-repos.sh octocat. Add --months 6 to change the window from 12."
+    },
+    {
+      "lead": "Archive",
+      "text": "only if you mean it: ./stale-repos.sh --archive octocat. Each flagged repo asks [y/N]. Only y archives that one repo."
+    }
+  ],
+  "caveatLead": "Your gh login is the credential.",
+  "caveats": [
+    "The script does not take a token. It refuses to run until gh auth status succeeds, and it never prints credentials.",
+    "Dry-run is the default. --archive is the only write, and a blank answer or anything other than y skips that repo. The list includes private repos your login can see, and it stays in your terminal.",
+    "The cutoff uses GNU date. The list stops at 50 pages (5,000 repos) and will not archive if it had to stop early."
+  ]
+}
