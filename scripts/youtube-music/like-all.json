@@ -1,0 +1,37 @@
+{
+  "title": "YouTube Music: like every song in a playlist",
+  "headline": ["Like every song", "in a playlist"],
+  "summary": "Scrolls a YouTube Music playlist and likes each song that is not already liked.",
+  "description": "Paste this into the console on music.youtube.com. It scrolls a playlist until the songs are loaded, likes each one you have not already liked, and prints progress, speed, and an ETA. It is meant for long playlists, on the order of four thousand songs.",
+  "kind": "Console",
+  "surface": "YouTube Music",
+  "added": "2026-11-30",
+  "usageLead": "Run it from the playlist page.",
+  "usage": [
+    {
+      "lead": "Open",
+      "text": "the playlist on music.youtube.com in a desktop browser."
+    },
+    {
+      "lead": "Switch",
+      "text": "to the DevTools console."
+    },
+    {
+      "lead": "Paste",
+      "text": "the script and press Enter."
+    },
+    {
+      "lead": "Leave",
+      "text": "the tab in the foreground until it finishes."
+    },
+    {
+      "lead": "Rerun",
+      "text": "any time. Songs already liked are skipped."
+    }
+  ],
+  "caveatLead": "It can break.",
+  "caveats": [
+    "Unofficial. This is not a YouTube feature, and it may break if YouTube changes the page.",
+    "If likes stop sticking, YouTube may be rate limiting. The script warns in the console. Stop and try later."
+  ]
+}
