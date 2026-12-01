@@ -2,3 +2,8 @@
 dist
 .cache
 README.md
+browser.json
+oauth.json
+**/.ytmusic-like-progress.json
+**/youtube-music-playlist.csv
+**/youtube-music-playlist.json

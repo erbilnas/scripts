@@ -1,39 +1,46 @@
 {
   "title": "YouTube Music: like every song in a playlist",
   "headline": ["Like every song", "in a playlist"],
-  "summary": "Scrolls a YouTube Music playlist and likes each song that is not already liked.",
-  "description": "Paste this into the console on music.youtube.com. It scrolls a playlist until the songs are loaded, likes each one you have not already liked, and prints progress, speed, and an ETA. It is meant for long playlists, on the order of four thousand songs.",
-  "kind": "Console",
+  "summary": "Likes each track in a YouTube Music playlist and skips the ones already liked.",
+  "description": "A Python script on top of ytmusicapi. It pages through the playlist the way the site does, likes tracks you have not already liked, waits between calls, and can stop and continue. A few thousand songs do not depend on the browser drawing each row.",
+  "kind": "CLI",
   "surface": "YouTube Music",
   "shelf": "YouTube Music",
   "order": 0,
   "added": "2026-11-30",
-  "usageLead": "Run it from the playlist page.",
+  "usageLead": "Install once, then point it at a playlist.",
   "usage": [
     {
-      "lead": "Open",
-      "text": "the playlist on music.youtube.com in a desktop browser."
+      "lead": "Install",
+      "text": "Python 3, then pip install \"ytmusicapi>=1.11\"."
     },
     {
-      "lead": "Switch",
-      "text": "to the DevTools console."
+      "lead": "Sign in",
+      "text": "Run ytmusicapi browser. On music.youtube.com, open DevTools, choose Network, filter for browse, and copy the request headers from a logged-in POST. Paste them when the command asks. It writes browser.json in the current directory."
     },
     {
-      "lead": "Paste",
-      "text": "the script and press Enter."
+      "lead": "Run",
+      "text": "python3 like-all.py --auth browser.json --playlist 'https://music.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxxxxxxxx'"
     },
     {
-      "lead": "Leave",
-      "text": "the tab in the foreground until it finishes."
+      "lead": "Preview",
+      "text": "Add --dry-run to print what would be liked. It does not send likes, and it does not write the progress file."
     },
     {
-      "lead": "Rerun",
-      "text": "any time. Songs already liked are skipped."
+      "lead": "Resume",
+      "text": "Run the same command again. Tracks the API already marks as liked are skipped, and .ytmusic-like-progress.json remembers the likes this script confirmed. Raise --delay if likes start failing."
+    },
+    {
+      "lead": "OAuth",
+      "text": "Optional. Create a YouTube Data API OAuth client of type TVs and Limited Input devices, run ytmusicapi oauth, and set YTMUSIC_CLIENT_ID and YTMUSIC_CLIENT_SECRET. Browser headers are enough for this script."
     }
   ],
-  "caveatLead": "It can break.",
+  "caveatLead": "It can be throttled.",
   "caveats": [
-    "Unofficial. This is not a YouTube feature, and it may break if YouTube changes the page.",
-    "If likes stop sticking, YouTube may be rate limiting. The script warns in the console. Stop and try later."
+    "Unofficial. ytmusicapi uses the private API behind music.youtube.com, not a documented YouTube feature. It can break if YouTube changes that API.",
+    "browser.json and oauth.json are credentials. They stay on your machine. This page never receives them. The playlist id in the example is a placeholder.",
+    "The official videos.rate method costs 50 quota units a call, about 200 likes a day on the free quota. This script does not use that method.",
+    "Liking a song is not the same as adding it to your library. YouTube Music keeps those separate.",
+    "If a like fails, the script waits, retries, then records that track as failed and continues. Run the same command later to pick up the rest."
   ]
 }

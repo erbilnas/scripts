@@ -63,14 +63,14 @@ In Coolify, choose the Dockerfile build, set the port to 80, and point `scripts.
 
 ## Scripts
 
-Nothing here is personal. Hosts, keys, and ids are read from the environment, a prompt, or a flag when you run the script. The placeholder host is `https://teslamate.example.com`.
+Nothing here is personal. Hosts, keys, and ids are read from the environment, a prompt, or a flag when you run the script. The placeholder host is `https://teslamate.example.com`. YouTube Music auth (`browser.json`, `oauth.json`) stays on your machine. The placeholder playlist id is `PLxxxxxxxxxxxxxxxxxxxxxx`.
 
-- [YouTube Music: like every song in a playlist](scripts/youtube-music/like-all.js). Paste it into the console on a playlist. Songs already liked are skipped.
-- [YouTube Music: export a playlist](scripts/youtube-music/export-playlist.js). Same page, read only. Downloads CSV and JSON.
+- [YouTube Music: like every song in a playlist](scripts/youtube-music/like-all.py). `python3 like-all.py --auth browser.json --playlist 'https://music.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxxxxxxxx'`. Songs already liked are skipped. `--dry-run` changes nothing.
+- [YouTube Music: export a playlist](scripts/youtube-music/export-playlist.py). Same auth file. Writes CSV and JSON for every track the API returns. No scrolling.
 - [Steam and Epic price helper](scripts/games/store-helper.js). A Tampermonkey or Violentmonkey userscript. The IsThereAnyDeal key is optional and never stored in the file.
 - [HowLongToBeat backlog export](scripts/games/backlog.js). Paste it into the console on your games list.
 - [TeslaMate monthly summary](scripts/teslamate/monthly.py). `TESLAMATE_URL=https://teslamate.example.com python3 monthly.py --month 2026-11`. It only GETs drives and charges.
 - [X export](scripts/x/export-posts.js). Paste it into the console on bookmarks or a profile. It reads the posts the page has drawn.
 - [GitHub stale repositories](scripts/github/stale-repos.sh). `./stale-repos.sh octocat` lists them. `--archive` asks before each `gh repo archive`.
 
-`tests/teslamate_monthly_test.py` and `tests/stale_repos_test.sh` run the two command-line scripts against local stand-ins.
+`tests/teslamate_monthly_test.py`, `tests/ytmusic_test.py`, and `tests/stale_repos_test.sh` run the command-line scripts against local stand-ins.

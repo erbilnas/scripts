@@ -1,40 +1,41 @@
 {
   "title": "YouTube Music: export a playlist",
   "headline": ["Export a playlist", "before it disappears"],
-  "summary": "Scrolls a YouTube Music playlist and downloads every loaded song as CSV and JSON.",
-  "description": "Paste this into the console on a music.youtube.com playlist. It scrolls until the songs are loaded, records title, artists, album, duration, and the video URL, then downloads CSV and JSON. Use it to keep a copy before a playlist is deleted. It does not like, unlike, or edit anything.",
-  "kind": "Console",
+  "summary": "Writes every track in a YouTube Music playlist to CSV and JSON.",
+  "description": "A Python script on top of ytmusicapi. It pages through the playlist until every track is returned, then writes title, artists, album, duration, video id, and the watch URL. It does not like, unlike, or edit anything, and it does not scroll the page.",
+  "kind": "CLI",
   "surface": "YouTube Music",
   "shelf": "YouTube Music",
   "order": 1,
   "added": "2026-11-30",
-  "usageLead": "Run it from the playlist page.",
+  "usageLead": "Same sign-in as the like script.",
   "usage": [
     {
-      "lead": "Open",
-      "text": "the playlist on music.youtube.com in a desktop browser."
+      "lead": "Install",
+      "text": "Python 3, then pip install \"ytmusicapi>=1.11\"."
     },
     {
-      "lead": "Switch",
-      "text": "to the DevTools console."
+      "lead": "Sign in",
+      "text": "Run ytmusicapi browser and paste the request headers from a logged-in POST to music.youtube.com. That writes browser.json. Reuse the file from the like script if you already made one."
     },
     {
-      "lead": "Paste",
-      "text": "the script and press Enter. Leave the tab in the foreground."
+      "lead": "Run",
+      "text": "python3 export-playlist.py --auth browser.json --playlist 'https://music.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxxxxxxxx'"
     },
     {
-      "lead": "Wait",
-      "text": "until it finishes. A long playlist, a few thousand songs, takes several minutes."
+      "lead": "Collect",
+      "text": "youtube-music-playlist.csv and youtube-music-playlist.json land in the current directory. Pass --out playlist to change the name, or --format csv to skip JSON."
     },
     {
-      "lead": "Stop",
-      "text": "early, if you need to, by running window.__stopExport = true. It still downloads what it has."
+      "lead": "OAuth",
+      "text": "Optional. Create a YouTube Data API OAuth client of type TVs and Limited Input devices, run ytmusicapi oauth, and set YTMUSIC_CLIENT_ID and YTMUSIC_CLIENT_SECRET."
     }
   ],
-  "caveatLead": "It only sees what the page draws.",
+  "caveatLead": "It only writes files.",
   "caveats": [
-    "Unofficial. This is not a YouTube feature, and it breaks if YouTube changes the playlist markup.",
-    "The list virtualizes. The script records each song as it scrolls into view, so the tab has to stay in front and the scroll stays slow enough for the rows to render.",
-    "It does not click like, delete, or any other control. CSV and JSON are the only output."
+    "Unofficial. ytmusicapi uses the private API behind music.youtube.com. It can break if YouTube changes that API.",
+    "browser.json and oauth.json are credentials. They stay on your machine. The playlist id in the example is a placeholder.",
+    "Suggested tracks under a playlist are not part of the list, and they are not exported. Unavailable rows are still written, with an empty video id when the API has none.",
+    "CSV cells that start with =, +, -, or @ are prefixed so a spreadsheet does not treat a title as a formula. The CSV is UTF-8 with a byte order mark so Excel opens it as Unicode."
   ]
 }

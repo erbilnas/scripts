@@ -2,3 +2,11 @@ dist/
 .cache/
 __pycache__/
 *.pyc
+
+# Local YouTube Music auth and run state. Never commit these.
+browser.json
+oauth.json
+.ytmusic-like-progress.json
+.ytmusic-like-progress.json.tmp
+youtube-music-playlist.csv
+youtube-music-playlist.json
