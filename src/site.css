@@ -24,6 +24,8 @@
   --fill: #f3ecdf;
   --fill-ink: #14110e;
   --fill-hover: #e7dccb;
+  --line: rgba(255, 248, 235, 0.1);
+  --line-strong: rgba(255, 248, 235, 0.28);
   color-scheme: dark;
 }
 
@@ -35,6 +37,7 @@
 
 html {
   background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -49,11 +52,38 @@ body {
     radial-gradient(85% 70% at -12% -18%, rgba(236, 214, 180, 0.13), transparent 54%),
     url("/noise.png");
   background-size: auto, 160px 160px;
+  overflow-x: clip;
+}
+
+body::before,
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+}
+
+body::before {
+  z-index: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgba(0, 0, 0, 0.05) 3px
+  );
+}
+
+body::after {
+  z-index: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 52%, rgba(8, 6, 4, 0.38) 100%);
 }
 
 h1,
 h2,
-p {
+p,
+ul,
+ol,
+fieldset {
   margin: 0;
 }
 
@@ -81,10 +111,23 @@ a:hover {
   color: var(--ink);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .skip {
   position: absolute;
   left: 1.25rem;
   top: -4rem;
+  z-index: 50;
   background: var(--fill);
   color: var(--fill-ink);
   padding: 0.45rem 0.7rem;
@@ -96,27 +139,32 @@ a:hover {
 }
 
 .frame {
-  width: min(76rem, 100%);
+  position: relative;
+  z-index: 1;
+  width: min(60rem, 100%);
   margin-inline: auto;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  padding-inline: clamp(1.25rem, 4vw, 2.75rem);
-  padding-bottom: 1.35rem;
+  padding-inline: clamp(1.15rem, 4vw, 2rem);
+  padding-bottom: 1.5rem;
 }
 
 main {
   flex: 1;
   min-width: 0;
-  padding-top: 2.75rem;
+  padding-top: 1.7rem;
 }
 
 .mast {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
   gap: 0.7rem 1.4rem;
-  padding-top: 1.45rem;
+  padding-top: 1.35rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .mark {
@@ -146,66 +194,173 @@ h1.mark {
 .mast nav {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.35rem 1.15rem;
+  margin-left: auto;
 }
 
 .mast nav a {
-  font-size: 1rem;
+  font-size: 0.98rem;
 }
 
-body.home .frame {
-  width: min(64rem, 100%);
+.intro {
+  max-width: 38rem;
+  color: var(--body);
+  font-size: 1.05rem;
+  line-height: 1.5;
 }
 
-body.home main {
-  padding-top: 1.35rem;
-  padding-bottom: 1.25rem;
+.home-catalog {
+  margin-top: 1.35rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.filter-item {
+  position: relative;
+  display: inline-flex;
+}
+
+.filter-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 2.15rem;
+  padding: 0.22rem 0.68rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.filter .count {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-input:checked + .filter {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  background: rgba(255, 248, 235, 0.04);
+}
+
+.filter-input:focus-visible + .filter {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.filter-item:hover .filter,
+.filter-input:hover + .filter {
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 .catalog {
   display: flex;
   flex-direction: column;
-  gap: 3.35rem;
+  gap: 2.15rem;
+  margin-top: 1.7rem;
 }
 
 .shelf-name {
-  margin: 0 0 1.15rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 0 0 0.85rem;
   font-family: "Sentient", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.85rem, 3vw, 2.45rem);
-  line-height: 1.1;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  line-height: 1.15;
   color: var(--ink);
 }
 
+.shelf-name::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  transform: translateY(-0.2em);
+}
+
+.shelf-count {
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-style: normal;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .shelf-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.7rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
 }
 
 .entry {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  column-gap: 0.9rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0.95rem 1rem 1.05rem;
+  border: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
 }
 
-.entry-body {
+.entry-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   min-width: 0;
-  max-width: 44rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.2;
 }
 
 .num {
   font-family: "Sentient", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  font-size: 1.25rem;
-  line-height: 1.15;
-  padding-top: 0.28rem;
-  text-align: right;
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+
+.kind {
+  padding: 0.08rem 0.4rem;
+  border: 1px solid var(--line);
+  color: var(--body);
+  font-size: 0.74rem;
+}
+
+.lines {
+  color: var(--quiet);
+}
+
+.arrow {
+  display: block;
+  flex: none;
+  margin-left: auto;
   color: var(--muted);
 }
 
@@ -218,8 +373,8 @@ body.home main {
 }
 
 .entry h3 {
-  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
-  line-height: 1.15;
+  font-size: clamp(1.28rem, 2vw, 1.5rem);
+  line-height: 1.18;
 }
 
 .entry h3 em,
@@ -228,53 +383,25 @@ body.home main {
   font-weight: 400;
 }
 
-.lede {
-  margin-top: 1.15rem;
-  max-width: 36rem;
+.entry .lede {
+  margin-top: 0;
+  max-width: none;
   color: var(--body);
-  font-size: 1.125rem;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.lede {
+  margin-top: 1rem;
+  max-width: 40rem;
+  color: var(--body);
+  font-size: 1.08rem;
   line-height: 1.55;
 }
 
-.facts {
-  margin-top: 1rem;
-  color: var(--muted);
-  font-size: 0.98rem;
-}
-
-.go {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 1.4rem;
-  color: var(--body);
-}
-
-.arrow {
-  display: block;
-  flex: none;
-}
-
-.entry .lede {
-  margin-top: 0.4rem;
-  font-size: 1.02rem;
-}
-
-.entry .facts {
-  margin-top: 0.4rem;
-}
-
-.entry .go {
-  margin-top: 0.7rem;
-}
-
-@media (max-width: 680px) {
-  .entry {
-    column-gap: 0.7rem;
-  }
-
-  .num {
-    font-size: 1.1rem;
+@media (min-width: 720px) {
+  .shelf-list {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -288,46 +415,81 @@ body.home main {
   }
 
   a,
-  .mark {
-    transition: color 160ms ease;
+  .mark,
+  .entry,
+  .filter,
+  .copy {
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
   }
 }
 
-.entry:hover .go,
-.entry:hover h3 {
+.entry:hover {
+  border-color: var(--line-strong);
+}
+
+.entry:hover h3,
+.entry:hover .arrow {
   color: #fff8ee;
 }
 
 .back {
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.15rem;
+}
+
+.back a {
+  text-decoration: none;
 }
 
 .doc h1 {
-  font-size: clamp(2rem, 5.6vw, 4.45rem);
+  font-size: clamp(2rem, 5vw, 3.35rem);
   line-height: 1.08;
   max-width: 16em;
 }
 
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0;
+  margin-top: 1.05rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.meta-strip li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.meta-strip li + li::before {
+  content: "";
+  width: 1px;
+  height: 0.9em;
+  margin: 0 0.75rem;
+  background: rgba(255, 248, 235, 0.38);
+}
+
 .section {
-  margin-top: 3.15rem;
+  margin-top: 2.45rem;
   max-width: 38rem;
   font-family: "Sentient", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-weight: 400;
-  font-size: clamp(1.65rem, 3vw, 2.1rem);
+  font-size: clamp(1.45rem, 2.6vw, 1.85rem);
   line-height: 1.2;
 }
 
 .steps {
   list-style: none;
-  margin: 1.2rem 0 0;
+  margin: 1.05rem 0 0;
   padding: 0;
   display: grid;
-  gap: 0.95rem;
+  gap: 0.85rem;
 }
 
 .steps li {
   display: grid;
-  grid-template-columns: 6.6rem minmax(0, 32rem);
+  grid-template-columns: 6.6rem minmax(0, 1fr);
   gap: 0.25rem 1.2rem;
   align-items: baseline;
 }
@@ -335,7 +497,7 @@ body.home main {
 .lead {
   font-family: "Sentient", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-style: italic;
-  font-size: 1.4rem;
+  font-size: 1.28rem;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -352,10 +514,10 @@ body.home main {
 }
 
 .caveats {
-  margin-top: 1.05rem;
+  margin-top: 0.95rem;
   display: grid;
-  gap: 0.8rem;
-  max-width: 38rem;
+  gap: 0.75rem;
+  max-width: 40rem;
 }
 
 .caveats p {
@@ -364,7 +526,7 @@ body.home main {
 
 .listing {
   position: relative;
-  margin-top: 2.6rem;
+  margin-top: 2.2rem;
   padding-bottom: 2.35rem;
   min-width: 0;
   max-width: 100%;
@@ -375,6 +537,7 @@ body.home main {
   position: absolute;
   inset: 0;
   z-index: 0;
+  border: 1px solid var(--line);
   background-color: var(--raise);
   background-image: url("/noise.png");
   background-size: 160px 160px;
@@ -426,8 +589,13 @@ body.home main {
   background: var(--fill-hover);
 }
 
+.copy.is-copied {
+  background: var(--fill-hover);
+}
+
 .listing-scroll {
   overflow: auto;
+  max-width: 100%;
   padding: 0.2rem 0 0.85rem 0.45rem;
   font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.8125rem;
@@ -467,10 +635,10 @@ body.home main {
 .c { color: #b3a394; }
 
 .foot {
-  padding-top: 2.4rem;
+  padding-top: 2.1rem;
   max-width: 36rem;
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
 }
 
 .missing h1 {
@@ -483,4 +651,12 @@ body.home main {
 
 .missing .lede {
   margin-bottom: 1.4rem;
+}
+
+@media (max-width: 520px) {
+  .mast nav {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
 }
