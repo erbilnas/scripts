@@ -419,7 +419,14 @@ function headline(lines) {
 }
 
 function arrow() {
-  return `<svg class="arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 14.5 L14.5 5 M8.2 5 H14.5 V11.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 14.5 L14.5 5 M8.2 5 H14.5 V11.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function shelfId(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function shell({ title, description, canonicalPath, ogImage, bodyClass, main }) {
@@ -547,13 +554,14 @@ function entryHtml(script, index) {
   const number = String(index + 1).padStart(2, "0");
   const lines = script.text.replace(/\n$/, "").split("\n").length;
   return `<a class="entry" href="/${script.slug}/">
+<span class="entry-meta">
 <span class="num">${number}</span>
-<span class="entry-body">
+<span class="kind">${esc(script.meta.kind)}</span>
+<span class="lines">${lines} lines</span>
+${arrow()}
+</span>
 <h3>${headline(script.meta.headline)}</h3>
 <p class="lede">${esc(script.meta.summary)}</p>
-<p class="facts">${esc(script.meta.kind)} · ${esc(script.meta.surface)} · ${lines} lines</p>
-<span class="go">Read the script ${arrow()}</span>
-</span>
 </a>`;
 }
 
@@ -568,14 +576,34 @@ function catalogHtml(scripts) {
   for (const script of ranked) buckets.get(script.meta.shelf).push(script);
   let index = 0;
   const sections = [];
+  const filters = [
+    `<span class="filter-item">
+<input class="filter-input" type="radio" name="shelf-filter" id="filter-all" checked>
+<label class="filter" for="filter-all">All <span class="count">${ranked.length}</span></label>
+</span>`,
+  ];
   for (const [name, items] of buckets) {
     if (items.length === 0) continue;
+    const id = shelfId(name);
     const entries = items.map((script) => entryHtml(script, index++)).join("\n");
+    filters.push(
+      `<span class="filter-item">
+<input class="filter-input" type="radio" name="shelf-filter" id="filter-${id}">
+<label class="filter" for="filter-${id}">${esc(name)} <span class="count">${items.length}</span></label>
+</span>`,
+    );
     sections.push(
-      `<section class="shelf"><h2 class="shelf-name">${esc(name)}</h2><div class="shelf-list">${entries}</div></section>`,
+      `<section class="shelf" data-shelf="${esc(name)}" id="${id}"><h2 class="shelf-name">${esc(name)} <span class="shelf-count">${items.length}</span></h2><div class="shelf-list">${entries}</div></section>`,
     );
   }
-  return `<div class="catalog">${sections.join("\n")}</div>`;
+  return `<p class="intro">Small browser, userscript, and CLI utilities. Read, copy, or run.</p>
+<div class="home-catalog">
+<fieldset class="filters">
+<legend class="sr-only">Categories</legend>
+${filters.join("\n")}
+</fieldset>
+<div class="catalog">${sections.join("\n")}</div>
+</div>`;
 }
 
 function scriptPage(script) {
@@ -595,10 +623,15 @@ function scriptPage(script) {
   const og = `/og/${script.slug.replaceAll("/", "--")}.jpg`;
   const filename = `${script.base}${script.ext}`;
   const rawHref = `/scripts/${script.slug}${script.ext}`;
-  const main = `<p class="back"><a href="/">All scripts</a></p>
+  const main = `<p class="back"><a href="/">&#8592; All scripts</a></p>
 <h1>${headline(script.meta.headline)}</h1>
 <p class="lede">${esc(script.meta.description)}</p>
-<p class="facts">${esc(script.meta.kind)} · ${esc(script.meta.surface)} · ${lineCount} lines</p>
+<ul class="meta-strip">
+<li>${esc(script.meta.shelf)}</li>
+<li>${esc(script.meta.kind)}</li>
+<li>${esc(script.meta.surface)}</li>
+<li>${lineCount} lines</li>
+</ul>
 <h2 class="section">${esc(script.meta.usageLead)}</h2>
 <ol class="steps">${steps}</ol>
 <h2 class="section">${esc(script.meta.caveatLead)}</h2>
@@ -606,7 +639,7 @@ function scriptPage(script) {
 <div class="listing" translate="no">
 <div class="listing-bar">
 <span class="file">${esc(filename)}</span>
-<a href="${rawHref}">Raw file</a>
+<a href="${rawHref}" download="${esc(filename)}">Raw file</a>
 <button type="button" class="copy" data-copy aria-live="polite">Copy</button>
 </div>
 <div class="listing-scroll">${renderCode(lines)}</div>
@@ -675,7 +708,7 @@ async function main() {
     path.join(dist, "index.html"),
     shell({
       title: "Scripts · Erbil Nas",
-      description: "Small useful scripts by Erbil Nas.",
+      description: "Small browser, userscript, and CLI utilities. Read, copy, or run.",
       canonicalPath: "/",
       ogImage: "/og.jpg",
       bodyClass: "home",
@@ -711,7 +744,7 @@ async function main() {
       canonicalPath: "/404.html",
       ogImage: "/og.jpg",
       bodyClass: "missing",
-      main: `<h1>Nothing at this address.</h1><p class="lede">That path is not a script on this site.</p><p class="back"><a href="/">All scripts</a></p>`,
+      main: `<p class="back"><a href="/">&#8592; All scripts</a></p><h1>Nothing at this address.</h1><p class="lede">That path is not a script on this site.</p>`,
     }),
   );
 
@@ -726,8 +759,12 @@ async function main() {
   const indexHtml = await readFile(path.join(dist, "index.html"), "utf8");
   const entryCount = indexHtml.match(/class="entry"/g)?.length ?? 0;
   if (entryCount !== scripts.length) throw new Error(`index listed ${entryCount} of ${scripts.length} scripts`);
+  if (!indexHtml.includes('class="intro"') || !indexHtml.includes('id="filter-all"')) {
+    throw new Error("index is missing the intro or category filters");
+  }
   for (const name of SHELVES) {
-    if (!indexHtml.includes(`class="shelf-name">${name}<`)) throw new Error(`index missing shelf ${name}`);
+    if (!indexHtml.includes(`class="shelf-name">${name} `)) throw new Error(`index missing shelf ${name}`);
+    if (!indexHtml.includes(`data-shelf="${name}"`)) throw new Error(`index missing shelf marker ${name}`);
   }
 
   for (const script of scripts) {

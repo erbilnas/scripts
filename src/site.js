@@ -26,8 +26,10 @@ if (button && source) {
       area.remove();
     }
     button.textContent = copied ? "Copied" : "Copy failed";
+    button.classList.toggle("is-copied", copied);
     window.setTimeout(() => {
       button.textContent = idle;
+      button.classList.remove("is-copied");
     }, 1600);
   });
 }
