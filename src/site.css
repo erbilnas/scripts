@@ -268,17 +268,10 @@ h1.mark {
   outline-offset: 3px;
 }
 
-.filter:hover {
+.filter-item:hover .filter,
+.filter-input:hover + .filter {
   color: var(--ink);
   border-color: var(--line-strong);
-}
-
-.home-catalog:has(#filter-youtube-music:checked) .shelf:not([data-shelf="YouTube Music"]),
-.home-catalog:has(#filter-games:checked) .shelf:not([data-shelf="Games"]),
-.home-catalog:has(#filter-teslamate:checked) .shelf:not([data-shelf="TeslaMate"]),
-.home-catalog:has(#filter-x:checked) .shelf:not([data-shelf="X"]),
-.home-catalog:has(#filter-github:checked) .shelf:not([data-shelf="GitHub"]) {
-  display: none;
 }
 
 .catalog {

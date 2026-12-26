@@ -429,6 +429,10 @@ function shelfId(name) {
     .replace(/^-|-$/g, "");
 }
 
+function cssAttr(value) {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
 function shell({ title, description, canonicalPath, ogImage, bodyClass, main }) {
   const url = `${origin}${canonicalPath}`;
   const home = bodyClass === "home";
@@ -576,6 +580,7 @@ function catalogHtml(scripts) {
   for (const script of ranked) buckets.get(script.meta.shelf).push(script);
   let index = 0;
   const sections = [];
+  const filterRules = [];
   const filters = [
     `<span class="filter-item">
 <input class="filter-input" type="radio" name="shelf-filter" id="filter-all" checked>
@@ -586,6 +591,9 @@ function catalogHtml(scripts) {
     if (items.length === 0) continue;
     const id = shelfId(name);
     const entries = items.map((script) => entryHtml(script, index++)).join("\n");
+    filterRules.push(
+      `.home-catalog:has(#filter-${id}:checked) .shelf:not([data-shelf="${cssAttr(name)}"]){display:none}`,
+    );
     filters.push(
       `<span class="filter-item">
 <input class="filter-input" type="radio" name="shelf-filter" id="filter-${id}">
@@ -596,7 +604,8 @@ function catalogHtml(scripts) {
       `<section class="shelf" data-shelf="${esc(name)}" id="${id}"><h2 class="shelf-name">${esc(name)} <span class="shelf-count">${items.length}</span></h2><div class="shelf-list">${entries}</div></section>`,
     );
   }
-  return `<p class="intro">Small browser, userscript, and CLI utilities. Read, copy, or run.</p>
+  return `<style>${filterRules.join("")}</style>
+<p class="intro">Small browser, userscript, and CLI utilities. Read, copy, or run.</p>
 <div class="home-catalog">
 <fieldset class="filters">
 <legend class="sr-only">Categories</legend>
@@ -639,7 +648,7 @@ function scriptPage(script) {
 <div class="listing" translate="no">
 <div class="listing-bar">
 <span class="file">${esc(filename)}</span>
-<a href="${rawHref}" download="${esc(filename)}">Raw file</a>
+<a href="${rawHref}">Raw file</a>
 <button type="button" class="copy" data-copy aria-live="polite">Copy</button>
 </div>
 <div class="listing-scroll">${renderCode(lines)}</div>
@@ -765,6 +774,9 @@ async function main() {
   for (const name of SHELVES) {
     if (!indexHtml.includes(`class="shelf-name">${name} `)) throw new Error(`index missing shelf ${name}`);
     if (!indexHtml.includes(`data-shelf="${name}"`)) throw new Error(`index missing shelf marker ${name}`);
+    if (!indexHtml.includes(`#filter-${shelfId(name)}:checked`)) {
+      throw new Error(`index missing filter rule for ${name}`);
+    }
   }
 
   for (const script of scripts) {
