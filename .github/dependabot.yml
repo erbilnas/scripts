@@ -15,3 +15,23 @@ updates:
           - patch
     commit-message:
       prefix: chore(deps)
+    cooldown:
+      default-days: 5
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Istanbul
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore(ci)
+    cooldown:
+      default-days: 5
